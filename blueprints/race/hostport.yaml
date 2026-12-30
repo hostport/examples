@@ -20,7 +20,7 @@ apps:
       branch: main
       autoDeploy: false
     build:
-      language: node
+      language: javascript
       languageVersion: "24"
       startCommand: node server.js
     public: true
@@ -54,7 +54,7 @@ apps:
       branch: main
       autoDeploy: false
     build:
-      language: node
+      language: javascript
       languageVersion: "24"
       startCommand: node server.js
     public: false
@@ -82,7 +82,7 @@ apps:
       branch: main
       autoDeploy: false
     build:
-      language: node
+      language: javascript
       languageVersion: "24"
       startCommand: node server.js
     public: false
