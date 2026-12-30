@@ -27,5 +27,11 @@ apps:
         value: returns
       - name: REQUIRE_DATABASE
         value: "true"
+    waf:
+      mode: custom
+      owaspCrs: true
+      rateLimitEnabled: true
+      rateLimitRps: 15
+      rateLimitBurstMultiplier: 2
     attach:
       - database: exchanges

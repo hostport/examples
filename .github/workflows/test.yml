@@ -36,11 +36,19 @@ jobs:
           REQUIRE_DATABASE: "true"
         run: |
           npm prune --omit=dev
-          for app in quote charge returns; do
+          for app in race charge returns standings pace; do
             EXAMPLE="$app" node server.js &
             pid=$!
             curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3000/healthz
-            curl -fsSL http://127.0.0.1:3000/ | grep '<title>'
+            case "$app" in
+              standings|pace)
+                test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/)" = 404 ;;
+              *) curl -fsSL http://127.0.0.1:3000/ | grep '<title>' ;;
+            esac
+            if [ "$app" = returns ]; then
+              curl -fsS http://127.0.0.1:3000/api/stock | grep '"L":1'
+              test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/api/order)" = 405
+            fi
             kill -TERM "$pid"
             wait "$pid"
           done

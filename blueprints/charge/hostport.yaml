@@ -20,3 +20,9 @@ apps:
     env:
       - name: EXAMPLE
         value: charge
+    waf:
+      mode: custom
+      owaspCrs: true
+      rateLimitEnabled: true
+      rateLimitRps: 15
+      rateLimitBurstMultiplier: 2

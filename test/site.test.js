@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { application } from '../lib/app.js';
 
-const apps = ['quote', 'charge', 'returns'];
+const apps = ['race', 'charge', 'returns'];
 const req = (path) => new Request('https://example.test' + path);
 for (const example of apps) {
   test(example + ' exposes only its own routes', async () => {

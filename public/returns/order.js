@@ -12,6 +12,7 @@ export function change(order, action) {
     order.stage === 0 &&
     action.kind === 'exchange' &&
     sizes.includes(action.size) &&
+    action.size !== original &&
     order.stock[action.size] > 0 &&
     ['small', 'large', 'fit'].includes(action.reason)
   ) {

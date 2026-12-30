@@ -1,5 +1,5 @@
 import { header, id, t, announce } from '../common.js';
-import { newOrder, change, sizes, original, stages } from './order.js';
+import { newOrder, change, sizes, original, stock } from './order.js';
 
 header(
   'Fjällvik',
@@ -24,11 +24,10 @@ const headings = [
   t('Return received', 'Returen har kommit fram'),
   t('Your jacket is on its way', 'Din jacka är på väg'),
 ];
+let inventory = stock;
 let order = newOrder(),
-  selection = 'L',
-  reason = 'small',
-  pending = false;
-let token = offline ? null : (sessionStorage.getItem('order') ?? crypto.randomUUID());
+  selection,
+  reason;
 
 id('app').innerHTML = `<div class="page">
   <figure>
@@ -48,8 +47,8 @@ id('app').innerHTML = `<div class="page">
   </div>
 </div>`;
 id('foot').textContent = t(
-  'Sample order. No real returns, shipping labels or payments. Each reset starts a new order.',
-  'Exempelorder. Inga riktiga returer, fraktsedlar eller betalningar. Börja om för att prova med en ny order.'
+  'Sample order. Changes stay in this tab. The warehouse stock is unchanged.',
+  'Exempelorder. Bytet gäller bara i den här fliken. Lagersaldot i databasen ändras inte.'
 );
 
 function choose() {
@@ -59,7 +58,7 @@ function choose() {
       .map(([v, name]) => `<option value="${v}">${name}</option>`)
       .join('')}</select>
     <fieldset><legend>${t('Choose a new size', 'Välj en ny storlek')}</legend>
-      <div class="sizes">${sizes.map((size) => `<button data-size="${size}" aria-pressed="${size === selection}" ${order.stock[size] ? '' : 'disabled'}>${size}</button>`).join('')}</div>
+      <div class="sizes">${sizes.map((size) => `<button data-size="${size}" aria-pressed="${size === selection}" ${size !== original && order.stock[size] ? '' : 'disabled'}>${size}</button>`).join('')}</div>
     </fieldset>
     <p class="small" id="available"></p>
     <div class="row fee"><span>${t('Exchange cost', 'Kostnad för byte')}</span><strong>0 kr</strong></div>
@@ -73,6 +72,7 @@ function choose() {
     for (const b of document.querySelectorAll('[data-size]'))
       b.setAttribute('aria-pressed', String(b.dataset.size === size));
     id('available').textContent = size + ' · ' + order.stock[size] + t(' left in stock', ' kvar i lager');
+    id('confirm').disabled = !order.stock[size];
     id('confirm').textContent = t('Exchange M for ', 'Byt M mot ') + size;
   }
   document.querySelectorAll('[data-size]').forEach((b) => (b.onclick = () => select(b.dataset.size)));
@@ -89,7 +89,6 @@ function render() {
         `<li class="${i <= stage ? 'done' : ''}" ${i === stage ? 'aria-current="step"' : ''}>${label}</li>`
     )
     .join('');
-  id('feedback').textContent = '';
   if (!stage) return choose();
   const next = [
     null,
@@ -128,52 +127,41 @@ function render() {
   id('next').onclick = () => (stage === 3 ? reset() : send({ kind: stage === 1 ? 'receive' : 'ship' }));
 }
 
-async function send(action) {
-  if (pending) return;
-  pending = true;
-  id('restart').disabled = true;
-  id('step').inert = true;
-  try {
-    let next;
-    if (offline) next = change(order, action);
-    else {
-      const result = await fetch('/api/order', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-demo-order': token },
-        body: JSON.stringify(action),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!result.ok && result.status !== 409) throw new Error('Unavailable');
-      next = await result.json();
-      sessionStorage.setItem('order', token);
-    }
-    if (!next || !Number.isInteger(next.stage) || !stages[next.stage]) throw new Error('Invalid order');
-    order = next;
-    render();
-    if (action.kind !== 'view') announce(headings[order.stage]);
-  } catch {
-    id('feedback').textContent = t(
-      'The order could not be updated. Please try again.',
-      'Det gick inte att uppdatera ordern. Försök igen.'
-    );
-  } finally {
-    pending = false;
-    id('step').inert = false;
-    id('restart').disabled = false;
-  }
+function send(action) {
+  const next = change(order, action);
+  if (!next) return;
+  order = next;
+  render();
+  announce(headings[order.stage]);
 }
 function reset() {
-  if (pending) return;
-  if (!offline) {
-    sessionStorage.removeItem('order');
-    token = crypto.randomUUID();
-  }
-  order = newOrder();
-  selection = 'L';
+  order = { ...newOrder(), stock: { ...inventory } };
+  selection = inventory.L ? 'L' : (sizes.find((s) => inventory[s] && s !== original) ?? 'L');
   reason = 'small';
   announce('');
   render();
 }
-id('restart').onclick = reset;
-render();
-if (!offline && sessionStorage.getItem('order')) send({ kind: 'view' });
+
+async function start() {
+  id('restart').disabled = true;
+  id('heading').textContent = headings[0];
+  const feedback = id('feedback');
+  if (!offline) {
+    feedback.textContent = t('Checking stock…', 'Hämtar lagersaldo…');
+    try {
+      const response = await fetch('/api/stock', { signal: AbortSignal.timeout(4000) });
+      if (!response.ok) throw new Error('Stock unavailable');
+      inventory = await response.json();
+      feedback.textContent = '';
+    } catch {
+      feedback.textContent = t(
+        'Stock unavailable. Showing sample quantities.',
+        'Visar exempelvärden eftersom lagersaldot inte kunde hämtas.'
+      );
+    }
+  }
+  reset();
+  id('restart').onclick = reset;
+  id('restart').disabled = false;
+}
+start();

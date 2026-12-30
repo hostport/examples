@@ -1,0 +1,122 @@
+version: 1
+mode: truth
+region: hel-1
+events:
+  timing:
+    plan: Free
+    public: false
+    types:
+      - name: race.recorded
+      - name: race.timed
+      - name: race.standings
+      - name: race.pace
+apps:
+  race:
+    plan: Pay as you go
+    instances: 1
+    idleTimeoutSeconds: 300
+    source:
+      repository: https://github.com/hostport/examples
+      branch: main
+      autoDeploy: false
+    build:
+      language: node
+      languageVersion: "24"
+      startCommand: node server.js
+    public: true
+    port: 3000
+    healthPath: /healthz
+    env:
+      - name: EXAMPLE
+        value: race
+    waf:
+      mode: custom
+      owaspCrs: true
+      rateLimitEnabled: true
+      rateLimitRps: 15
+      rateLimitBurstMultiplier: 2
+    attach:
+      - events: timing
+        role: receive
+        subscription:
+          receive: [race.standings, race.pace]
+          path: /events
+          maxConcurrency: 1
+          retry:
+            maxAttempts: 3
+            windowHours: 1
+  standings:
+    plan: Pay as you go
+    instances: 1
+    idleTimeoutSeconds: 300
+    source:
+      repository: https://github.com/hostport/examples
+      branch: main
+      autoDeploy: false
+    build:
+      language: node
+      languageVersion: "24"
+      startCommand: node server.js
+    public: false
+    port: 3000
+    healthPath: /healthz
+    env:
+      - name: EXAMPLE
+        value: standings
+    attach:
+      - events: timing
+        role: both
+        subscription:
+          receive: [race.timed]
+          path: /events
+          maxConcurrency: 1
+          retry:
+            maxAttempts: 3
+            windowHours: 1
+  pace:
+    plan: Pay as you go
+    instances: 1
+    idleTimeoutSeconds: 300
+    source:
+      repository: https://github.com/hostport/examples
+      branch: main
+      autoDeploy: false
+    build:
+      language: node
+      languageVersion: "24"
+      startCommand: node server.js
+    public: false
+    port: 3000
+    healthPath: /healthz
+    env:
+      - name: EXAMPLE
+        value: pace
+    attach:
+      - events: timing
+        role: both
+        subscription:
+          receive: [race.timed]
+          path: /events
+          maxConcurrency: 1
+          retry:
+            maxAttempts: 3
+            windowHours: 1
+functions:
+  validate-times:
+    runtime: nodejs22
+    source:
+      repository: https://github.com/hostport/examples
+      branch: main
+    invokeAccess: private
+    budget:
+      monthlyInvocations: 100
+      monthlyGbSeconds: 100
+    attach:
+      - events: timing
+        role: both
+        subscription:
+          receive: [race.recorded]
+          maxConcurrency: 1
+          retry:
+            maxAttempts: 3
+            windowHours: 1

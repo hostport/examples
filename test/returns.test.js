@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { application } from '../lib/app.js';
 import { change, newOrder } from '../public/returns/order.js';
-import { memoryOrders, databaseOrders } from '../lib/exchanges.js';
+import { databaseInventory } from '../lib/exchanges.js';
 
 const exchange = { kind: 'exchange', reason: 'small', size: 'L' };
 test('reserve the last jacket once, restock the original once and dispatch in order', () => {
@@ -22,39 +21,46 @@ test('reserve the last jacket once, restock the original once and dispatch in or
   assert.equal(change(received, { kind: 'ship' }).stage, 3);
 });
 
-async function isolation(orders) {
-  const token = randomUUID();
-  const attempts = await Promise.all([orders(token, exchange), orders(token, exchange)]);
-  assert.equal(attempts.filter(Boolean).length, 1);
-  assert.equal((await orders(token, { kind: 'view' })).stock.L, 0);
-  assert.equal((await orders(randomUUID(), { kind: 'view' })).stock.L, 1);
-}
-
-test('multiple sessions and duplicate submissions', () => isolation(memoryOrders()));
-test('PostgreSQL orders use the same isolation rules', { skip: !process.env.TEST_DATABASE_URL }, async () => {
-  const { Pool } = await import('pg');
-  const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
-  try {
-    await isolation(await databaseOrders(pool));
-  } finally {
-    await pool.end();
+test('the public app can read stock but cannot write orders or query the database per request', async () => {
+  let queries = 0;
+  const stock = newOrder().stock;
+  const inventory = await databaseInventory({
+    async query() {
+      queries++;
+      return { rows: Object.entries(stock).map(([size, quantity]) => ({ size, quantity })) };
+    },
+  });
+  const app = application({ example: 'returns', inventory });
+  const initial = queries;
+  for (let i = 0; i < 100; i++) {
+    for (const path of ['order', 'stock']) {
+      const request = new Request('https://example.test/api/' + path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-demo-order': crypto.randomUUID() },
+        body: JSON.stringify(exchange),
+      });
+      assert.equal((await app(request)).status, 405);
+    }
+    const response = await app(new Request('https://example.test/api/stock'));
+    assert.deepEqual(await response.json(), stock);
   }
+  assert.equal(queries, initial);
+  const waiting = application({ example: 'returns', inventory: null });
+  assert.equal((await waiting(new Request('https://example.test/api/stock'))).status, 503);
 });
 
-test('the HTTP handler checks tokens and reports stale transitions', async () => {
-  const request = (id, body) =>
-    new Request('https://example.test/api/order', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-demo-order': id },
-      body: JSON.stringify(body),
-    });
-  const app = application({ example: 'returns' }),
-    token = randomUUID();
-  assert.equal((await app(request('invalid', exchange))).status, 400);
-  assert.equal((await app(request(token, exchange))).status, 200);
-  const conflict = await app(request(token, exchange));
-  assert.equal(conflict.status, 409);
-  assert.equal((await conflict.json()).stage, 1);
-  const boot = application({ example: 'returns', orders: null });
-  assert.equal((await boot(request(token, exchange))).status, 503);
-});
+test(
+  'PostgreSQL stock contains one row per size across restarts',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async () => {
+    const { Pool } = await import('pg');
+    const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+    try {
+      assert.deepEqual(await databaseInventory(pool), newOrder().stock);
+      assert.deepEqual(await databaseInventory(pool), newOrder().stock);
+      assert.equal((await pool.query('SELECT * FROM demo_stock')).rowCount, 5);
+    } finally {
+      await pool.end();
+    }
+  }
+);

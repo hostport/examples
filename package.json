@@ -2,7 +2,7 @@
   "name": "hostport-examples",
   "version": "1.0.0",
   "private": true,
-  "description": "Three working Node.js examples for Hostport",
+  "description": "EV charging, race timing and stock management on Hostport",
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {

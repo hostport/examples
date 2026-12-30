@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 await mkdir('preview', { recursive: true });
 const read = (file) => readFile('public/' + file, 'utf8');
 const mark = 'data:image/png;base64,' + (await readFile('public/hostport-mark.png')).toString('base64');
-for (const app of ['quote', 'charge', 'returns']) {
+for (const app of ['race', 'charge', 'returns']) {
   const bundle = await build({
     entryPoints: ['public/' + app + '/app.js'],
     write: false,
@@ -36,5 +36,5 @@ const home = (await read('index.html'))
     '<h1>Try the apps</h1>',
     '<h1>Try the apps</h1><p>Offline preview · Sample prices and orders stored in this tab.</p>'
   )
-  .replace(/href="(quote|charge|returns)\//g, 'href="$1.html');
+  .replace(/href="(race|charge|returns)\//g, 'href="$1.html');
 await writeFile('preview/index.html', home);
