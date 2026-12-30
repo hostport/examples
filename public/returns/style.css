@@ -1,0 +1,186 @@
+:root {
+  --ink: #192e2a;
+  --muted: #596863;
+  --line: #ccd5d0;
+  --bg: #fdfefb;
+  --accent: #1c4337;
+  --contrast: #fff;
+  --focus: #ab4926;
+  --hover: #122e24;
+  --radius: 4px;
+}
+.brand {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  font-weight: bold;
+  letter-spacing: -0.05em;
+}
+.page {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: clamp(35px, 6.8vw, 104px);
+  align-items: start;
+  padding-top: clamp(30px, 5vw, 65px);
+}
+.photo {
+  background: #ebece6;
+  display: grid;
+  place-items: center;
+  min-height: 480px;
+  border-radius: 4px;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  max-height: 530px;
+}
+figcaption {
+  padding: 18px 0;
+}
+figcaption p {
+  margin-top: 3px;
+}
+.panel {
+  padding-top: 8px;
+}
+.kicker {
+  font: 14px/1.5 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+h1 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  letter-spacing: -0.04em;
+}
+#progress {
+  display: flex;
+  padding: 0;
+  margin: 36px 0;
+  gap: 6px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+#progress li {
+  flex: 1;
+  padding-top: 11px;
+  border-top: 3px solid var(--line);
+}
+#progress .done {
+  color: var(--ink);
+  font-weight: 580;
+  border-color: #286753;
+}
+select {
+  background: #fff;
+  padding: 12px;
+  margin: 9px 0 26px;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+}
+legend {
+  font-size: 14px;
+  font-weight: 580;
+  margin-bottom: 9px;
+  padding: 0;
+}
+.sizes,
+.stock {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.sizes button {
+  padding: 13px 3px;
+}
+.sizes [aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: #e9f1eb;
+}
+.sizes [disabled] {
+  text-decoration: line-through;
+}
+.fee {
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+  margin-top: 26px;
+}
+.primary {
+  width: 100%;
+  min-height: 52px;
+}
+.store {
+  background: #f0f3ef;
+  padding: 24px;
+  border-radius: 5px;
+}
+.store p {
+  font-size: 14px;
+  margin-block: 8px 18px;
+}
+.stock {
+  margin-bottom: 20px;
+  font-size: 13px;
+  text-align: center;
+}
+.stock strong {
+  display: block;
+  font-size: 20px;
+}
+#feedback:not(:empty) {
+  margin-top: 12px;
+}
+@media (max-width: 850px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+  }
+  figure {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  figcaption.row {
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+  }
+  .photo {
+    width: 32%;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  #progress {
+    margin: 22px 0;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .store {
+    padding: 18px;
+  }
+}
+@media (max-width: 364px) {
+  #progress {
+    flex-wrap: wrap;
+  }
+  #progress li {
+    flex: 1 1 43%;
+    margin-bottom: 5px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+}
+
+figcaption .small {
+  text-wrap: balance;
+}

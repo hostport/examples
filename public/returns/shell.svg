@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="540" viewBox="0 0 520 540">
+  <defs>
+    <linearGradient id="canvas" x2=".95" y2=".35">
+      <stop stop-color="#943b20"/><stop offset=".18" stop-color="#ce6133"/><stop offset=".45" stop-color="#db7041"/><stop offset=".8" stop-color="#bd4c23"/><stop offset="1" stop-color="#8f301b"/>
+    </linearGradient>
+    <linearGradient id="hood" x2="0" y2="1"><stop stop-color="#ef8c55"/><stop offset="1" stop-color="#9c341b"/></linearGradient>
+    <filter id="shade" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="10"/></filter>
+    <g id="arm">
+      <path d="M204 117 143 133Q118 143 105 190L57 370 44 435 98 451Q134 362 151 298L178 254Z" fill="url(#canvas)"/>
+      <path d="m110 182 31 36-9 44-31 34 12 23-38 62 32-19-24 57-30-10 5-39z" fill="#ffb88a" opacity=".16"/>
+      <path d="m63 360 52-54 19-64m-62 98 26-9 30-45m-46 97 38-25m-32 44 20-12" stroke="#833019" opacity=".44" fill="none"/>
+      <path d="m43 432 58 16-6 20-57-17z" fill="#9c371e"/>
+      <path d="m42 440 36 11-2 8-36-11z" fill="#482c22"/>
+      <path d="M67 324q19 1 55 18M113 172l36 32" stroke="#742c17" stroke-opacity=".55" fill="none"/>
+    </g>
+    <g id="seam" fill="none">
+      <path d="M202 116 159 168Q139 206 151 240L162 354 151 463" stroke="#692f1e" opacity=".46"/>
+      <path d="M225 138 185 183 167 215M155 243h99M146 458l108 10" stroke="#eb9264"/>
+      <path d="m210 286-29 102" stroke="#592e20" stroke-width="5"/>
+      <path d="m204 287-28 100" stroke="#eb9264" stroke-width="2"/>
+      <path d="m210 286-3 15" stroke="#252621" stroke-width="6"/>
+      <path d="m208 298-4 17" stroke="#252621" stroke-width="2"/>
+    </g>
+  </defs>
+  <path d="M175 149q21-54 86-73 65 15 97 72l92 283-40 23-60-139 25 154-114 21-111-21 1-160-54 137-39-15 61-246z" fill="#3e392a" opacity=".25" filter="url(#shade)"/>
+  <use href="#arm"/><use href="#arm" transform="translate(520) scale(-1 1)"/>
+  <path d="M195 111 134 147q22 61 19 120l-9 97-11 99q64 23 126 21 68 3 127-21l-10-88-10-114q-1-63 20-114l-60-36z" fill="url(#canvas)"/>
+  <path d="m134 461 70-35-53 11 8-62 16 24 64 28-77-20 90 43-49-9-33 25zM384 445l-79-14 56-23-4-60 15 81zM144 282l42-7 52 15-37-22-47-5" fill="#8f371d" opacity=".29"/>
+  <use href="#seam"/><use href="#seam" transform="translate(520) scale(-1 1)"/>
+  <path d="M198 123q-23-26-8-50 13-27 70-32 56 3 69 32 14 29-8 50l-41 37-45-1z" fill="url(#hood)"/>
+  <path d="M196 104q0-34 64-37 59 0 64 37l-12 30-52 17-54-12z" fill="#662d1c"/>
+  <path d="M207 107q51-20 105 0l-14 31-40 23-36-15z" fill="#382922"/>
+  <path d="M192 93q36 26 68 32 37-8 67-31l-9 62-59 24-58-24z" fill="url(#canvas)"/>
+  <path d="M190 93q39 27 70 33 32-7 68-32" fill="none" stroke="#ed996c" stroke-width="3"/>
+  <path d="M260 125v358" stroke="#3b241b" stroke-width="7"/>
+  <path d="M267 129v350m-15-352v353" stroke="#f08e61"/>
+  <path d="M260 126v23" stroke="#272722" stroke-width="10"/><path d="m258 145-4 22" stroke="#272722" stroke-width="3"/>
+  <path d="m304 211 10-16 5 7m-8 9 12-19 13 19h-15l5-7" stroke="#f8edda" stroke-width="2.5" fill="none"/>
+</svg>

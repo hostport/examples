@@ -1,0 +1,31 @@
+version: 1
+mode: truth
+region: hel-1
+databases:
+  exchanges:
+    engine: postgres
+    public: false
+
+apps:
+  returns:
+    plan: Pay as you go
+    instances: 1
+    idleTimeoutSeconds: 300
+    source:
+      repository: https://github.com/hostport/examples
+      branch: main
+      autoDeploy: false
+    build:
+      language: node
+      languageVersion: "24"
+      startCommand: node server.js
+    public: true
+    port: 3000
+    healthPath: /healthz
+    env:
+      - name: EXAMPLE
+        value: returns
+      - name: REQUIRE_DATABASE
+        value: "true"
+    attach:
+      - database: exchanges

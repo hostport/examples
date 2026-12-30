@@ -1,0 +1,19 @@
+{
+  "name": "hostport-examples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three working Node.js examples for Hostport",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-isolation=none test/*.test.js",
+    "preview:build": "node scripts/preview.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

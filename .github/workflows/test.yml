@@ -1,0 +1,46 @@
+name: Test examples
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres@db:5432/postgres
+          PGPASSWORD: ${{ github.run_id }}
+      - run: npm run preview:build
+      - name: Check each server with its deployment settings
+        env:
+          DATABASE_URL: postgresql://postgres@db:5432/postgres
+          PGPASSWORD: ${{ github.run_id }}
+          REQUIRE_DATABASE: "true"
+        run: |
+          npm prune --omit=dev
+          for app in quote charge returns; do
+            EXAMPLE="$app" node server.js &
+            pid=$!
+            curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3000/healthz
+            curl -fsSL http://127.0.0.1:3000/ | grep '<title>'
+            kill -TERM "$pid"
+            wait "$pid"
+          done
